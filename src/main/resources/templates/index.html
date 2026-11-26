@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoltBill India — Electric Bill Calculator (₹)</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" href="/css/style.css">
+</head>
+<body>
+<div class="page-shell">
+    <header class="hero-header">
+        <div class="brand-row">
+            <div class="brand-badge" aria-hidden="true">⚡</div>
+            <div>
+                <p class="eyebrow">Indian Utility Billing Engine (INR ₹)</p>
+                <h1>VoltBill Electric Bill Calculator</h1>
+            </div>
+        </div>
+        <p class="subtitle">
+            Calculate itemized monthly electricity charges in Indian Rupees (&#8377;) across 6 progressive
+            tariff slabs, sanctioned load fixed charges, and electricity duty/tax.
+        </p>
+    </header>
+
+    <main class="workspace-grid">
+        <!-- Input Form Card -->
+        <section class="card form-card" aria-labelledby="calculator-heading">
+            <div class="card-header">
+                <h2 id="calculator-heading">Consumer &amp; Meter Details</h2>
+                <div class="preset-actions" aria-label="Sample presets">
+                    <button type="button" class="chip-btn" onclick="applyPreset('Aarav Sharma', 'RESIDENTIAL', 2.0, 85, 5.0)">
+                        Low Home (85 kWh)
+                    </button>
+                    <button type="button" class="chip-btn" onclick="applyPreset('Priya Nair', 'RESIDENTIAL', 3.0, 250, 5.0)">
+                        Standard Home (250 kWh)
+                    </button>
+                    <button type="button" class="chip-btn" onclick="applyPreset('Metro Mart Pvt Ltd', 'COMMERCIAL', 10.0, 650, 12.0)">
+                        Commercial (650 kWh)
+                    </button>
+                    <button type="button" class="chip-btn" onclick="applyPreset('Kaveri Textiles', 'INDUSTRIAL', 25.0, 1200, 18.0)">
+                        Industrial (1,200 kWh)
+                    </button>
+                </div>
+            </div>
+
+            <form th:action="@{/calculate}" th:object="${billRequest}" method="post" novalidate class="bill-form">
+                <div class="form-group">
+                    <label for="consumerName">Consumer Name</label>
+                    <input id="consumerName"
+                           type="text"
+                           th:field="*{consumerName}"
+                           placeholder="e.g., Rohan Deshmukh"
+                           th:classappend="${#fields.hasErrors('consumerName')} ? 'input-error' : ''"
+                           required>
+                    <span class="field-error" th:if="${#fields.hasErrors('consumerName')}" th:errors="*{consumerName}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="connectionType">Connection Type</label>
+                    <select id="connectionType"
+                            th:field="*{connectionType}"
+                            th:classappend="${#fields.hasErrors('connectionType')} ? 'input-error' : ''">
+                        <option th:each="type : ${connectionTypes}"
+                                th:value="${type}"
+                                th:text="${type.displayName}">
+                            Residential
+                        </option>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('connectionType')}" th:errors="*{connectionType}"></span>
+                </div>
+
+                <div class="slider-group">
+                    <div class="slider-header">
+                        <label for="sanctionedLoadKw">Sanctioned Load (kW)</label>
+                        <span class="slider-badge" id="loadBadge">3.0 kW</span>
+                    </div>
+                    <div class="slider-control-row">
+                        <input id="sanctionedLoadSlider"
+                               type="range"
+                               min="0.5"
+                               max="50"
+                               step="0.5"
+                               aria-label="Sanctioned Load slider">
+                        <input id="sanctionedLoadKw"
+                               type="number"
+                               step="0.1"
+                               min="0.1"
+                               th:field="*{sanctionedLoadKw}"
+                               placeholder="e.g., 3.0"
+                               th:classappend="${#fields.hasErrors('sanctionedLoadKw')} ? 'input-error' : ''"
+                               required>
+                    </div>
+                    <span class="field-error" th:if="${#fields.hasErrors('sanctionedLoadKw')}" th:errors="*{sanctionedLoadKw}"></span>
+                </div>
+
+                <div class="slider-group">
+                    <div class="slider-header">
+                        <label for="unitsConsumed">Units Consumed (kWh)</label>
+                        <span class="slider-badge" id="unitsBadge">250 kWh</span>
+                    </div>
+                    <div class="slider-control-row">
+                        <input id="unitsConsumedSlider"
+                               type="range"
+                               min="0"
+                               max="1500"
+                               step="5"
+                               aria-label="Units Consumed slider">
+                        <input id="unitsConsumed"
+                               type="number"
+                               step="0.01"
+                               min="0"
+                               th:field="*{unitsConsumed}"
+                               placeholder="e.g., 250"
+                               th:classappend="${#fields.hasErrors('unitsConsumed')} ? 'input-error' : ''"
+                               required>
+                    </div>
+                    <span class="field-error" th:if="${#fields.hasErrors('unitsConsumed')}" th:errors="*{unitsConsumed}"></span>
+                </div>
+
+                <div class="slider-group">
+                    <div class="slider-header">
+                        <label for="taxPercentage">Electricity Duty &amp; Tax (%)</label>
+                        <span class="slider-badge" id="taxBadge">5.0%</span>
+                    </div>
+                    <div class="slider-control-row">
+                        <input id="taxPercentageSlider"
+                               type="range"
+                               min="0"
+                               max="30"
+                               step="0.5"
+                               aria-label="Tax Percentage slider">
+                        <input id="taxPercentage"
+                               type="number"
+                               step="0.1"
+                               min="0"
+                               max="100"
+                               th:field="*{taxPercentage}"
+                               placeholder="e.g., 5.0"
+                               th:classappend="${#fields.hasErrors('taxPercentage')} ? 'input-error' : ''"
+                               required>
+                    </div>
+                    <span class="field-error" th:if="${#fields.hasErrors('taxPercentage')}" th:errors="*{taxPercentage}"></span>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="primary-btn">Calculate Electric Bill (&#8377;)</button>
+                    <a th:href="@{/}" class="secondary-btn">Reset</a>
+                </div>
+            </form>
+
+            <!-- Tariff Reference -->
+            <div class="tariff-reference">
+                <h3>Progressive Tariff Schedule (INR &#8377;)</h3>
+                <div class="tariff-grid">
+                    <div class="tariff-box" th:each="plan : ${tariffPlans}">
+                        <div class="tariff-box-head">
+                            <span class="tariff-title" th:text="${plan.connectionType.displayName}">Residential</span>
+                            <span class="tariff-fixed" th:text="'Fixed: ₹' + ${#numbers.formatDecimal(plan.fixedChargePerKw, 1, 'COMMA', 2, 'POINT')} + '/kW'">Fixed: ₹50.00/kW</span>
+                        </div>
+                        <ul>
+                            <li th:each="slab : ${plan.slabs}">
+                                <span th:text="${slab.label}">0 – 50 units</span>
+                                <strong th:text="'₹' + ${#numbers.formatDecimal(slab.ratePerUnit, 1, 'COMMA', 2, 'POINT')} + '/kWh'">₹3.50/kWh</strong>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bill Breakdown Card -->
+        <section class="card result-card" aria-labelledby="breakdown-heading">
+            <div th:if="${bill != null}">
+                <div class="card-header">
+                    <div>
+                        <p class="eyebrow">Itemized Statement (INR)</p>
+                        <h2 id="breakdown-heading">Electricity Bill Breakdown</h2>
+                    </div>
+                    <button type="button" class="print-btn" onclick="window.print()">Print Bill</button>
+                </div>
+
+                <div class="consumer-summary">
+                    <div class="summary-item">
+                        <span class="summary-label">Consumer</span>
+                        <strong th:text="${bill.consumerName}">Priya Nair</strong>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Connection</span>
+                        <span class="type-pill"
+                              th:classappend="${bill.connectionType.name() == 'COMMERCIAL'} ? 'pill-commercial' : (${bill.connectionType.name() == 'INDUSTRIAL'} ? 'pill-industrial' : 'pill-residential')"
+                              th:text="${bill.connectionType.displayName}">Residential</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Sanctioned Load</span>
+                        <strong th:text="${#numbers.formatDecimal(bill.sanctionedLoadKw, 1, 2)} + ' kW'">3.00 kW</strong>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Consumption</span>
+                        <strong th:text="${#numbers.formatDecimal(bill.unitsConsumed, 1, 2)} + ' kWh'">250.00 kWh</strong>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="breakdown-table">
+                        <thead>
+                        <tr>
+                            <th>Charge Component / Slab</th>
+                            <th class="num">Units / Qty</th>
+                            <th class="num">Rate (&#8377;)</th>
+                            <th class="num">Amount (&#8377;)</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="slab : ${bill.slabBreakdowns}"
+                            th:classappend="${slab.unitsBilled.compareTo(T(java.math.BigDecimal).ZERO) == 0} ? 'muted-row' : ''">
+                            <td th:text="${slab.slabLabel}">0 – 50 units</td>
+                            <td class="num" th:text="${slab.unitsBilled} + ' kWh'">50 kWh</td>
+                            <td class="num" th:text="'₹' + ${#numbers.formatDecimal(slab.ratePerUnit, 1, 'COMMA', 2, 'POINT')} + '/kWh'">₹3.50/kWh</td>
+                            <td class="num" th:text="'₹' + ${#numbers.formatDecimal(slab.amount, 1, 'COMMA', 2, 'POINT')}">₹175.00</td>
+                        </tr>
+                        <tr class="subtotal-row">
+                            <td colspan="3">Energy Charges Subtotal</td>
+                            <td class="num" th:text="'₹' + ${#numbers.formatDecimal(bill.energyCharges, 1, 'COMMA', 2, 'POINT')}">₹1,375.00</td>
+                        </tr>
+                        <tr>
+                            <td>Fixed Demand Charge</td>
+                            <td class="num" th:text="${#numbers.formatDecimal(bill.sanctionedLoadKw, 1, 2)} + ' kW'">3.00 kW</td>
+                            <td class="num" th:text="'₹' + ${#numbers.formatDecimal(bill.fixedChargeRatePerKw, 1, 'COMMA', 2, 'POINT')} + '/kW'">₹50.00/kW</td>
+                            <td class="num" th:text="'₹' + ${#numbers.formatDecimal(bill.fixedCharges, 1, 'COMMA', 2, 'POINT')}">₹150.00</td>
+                        </tr>
+                        <tr class="subtotal-row">
+                            <td colspan="3">Pre-Tax Subtotal</td>
+                            <td class="num" th:text="'₹' + ${#numbers.formatDecimal(bill.subtotal, 1, 'COMMA', 2, 'POINT')}">₹1,525.00</td>
+                        </tr>
+                        <tr>
+                            <td colspan="2">Electricity Duty &amp; Tax</td>
+                            <td class="num" th:text="${#numbers.formatDecimal(bill.taxPercentage, 1, 2)} + '%'">5.00%</td>
+                            <td class="num" th:text="'₹' + ${#numbers.formatDecimal(bill.taxAmount, 1, 'COMMA', 2, 'POINT')}">₹76.25</td>
+                        </tr>
+                        </tbody>
+                        <tfoot>
+                        <tr class="grand-total-row">
+                            <td colspan="3">Total Payable Amount (INR)</td>
+                            <td class="num" th:text="'₹' + ${#numbers.formatDecimal(bill.totalAmount, 1, 'COMMA', 2, 'POINT')}">₹1,601.25</td>
+                        </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <div th:if="${bill == null}" class="empty-state">
+                <div class="empty-icon" aria-hidden="true">🧾</div>
+                <h2 id="breakdown-heading">Ready to Generate Bill (&#8377;)</h2>
+                <p>
+                    Use the sliders or inputs on the left to adjust sanctioned load, units consumed, and tax rate,
+                    then select <strong>Calculate Electric Bill (&#8377;)</strong> to inspect the itemized 6-slab breakdown.
+                </p>
+                <p class="empty-hint">
+                    Tip: Try any of the 4 sample presets to test Residential, Commercial, or Industrial billing in one click.
+                </p>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    function bindSlider(sliderId, inputId, badgeId, suffix) {
+        const slider = document.getElementById(sliderId);
+        const input = document.getElementById(inputId);
+        const badge = document.getElementById(badgeId);
+
+        function updateBadge(val) {
+            const num = parseFloat(val);
+            badge.textContent = Number.isNaN(num) ? ('0 ' + suffix) : (val + ' ' + suffix);
+        }
+
+        function syncSliderFromInput() {
+            const val = parseFloat(input.value);
+            if (!Number.isNaN(val)) {
+                const min = parseFloat(slider.min);
+                const max = parseFloat(slider.max);
+                slider.value = Math.min(Math.max(val, min), max);
+            }
+            updateBadge(input.value);
+        }
+
+        slider.addEventListener('input', function () {
+            input.value = slider.value;
+            updateBadge(slider.value);
+        });
+
+        input.addEventListener('input', syncSliderFromInput);
+        syncSliderFromInput();
+    }
+
+    function applyPreset(name, connectionType, loadKw, units, taxPct) {
+        document.getElementById('consumerName').value = name;
+        document.getElementById('connectionType').value = connectionType;
+        document.getElementById('sanctionedLoadKw').value = loadKw;
+        document.getElementById('unitsConsumed').value = units;
+        document.getElementById('taxPercentage').value = taxPct;
+
+        document.getElementById('sanctionedLoadKw').dispatchEvent(new Event('input'));
+        document.getElementById('unitsConsumed').dispatchEvent(new Event('input'));
+        document.getElementById('taxPercentage').dispatchEvent(new Event('input'));
+    }
+
+    bindSlider('sanctionedLoadSlider', 'sanctionedLoadKw', 'loadBadge', 'kW');
+    bindSlider('unitsConsumedSlider', 'unitsConsumed', 'unitsBadge', 'kWh');
+    bindSlider('taxPercentageSlider', 'taxPercentage', 'taxBadge', '%');
+</script>
+</body>
+</html>
