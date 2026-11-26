@@ -11,4 +11,4 @@ WORKDIR /app
 COPY --from=build /app/target/electric-bill-calculator-1.0.0.jar app.jar
 EXPOSE 8080
 # SERVER_PORT is forwarded by render.yaml from Render's $PORT env variable
-ENTRYPOINT ["java", "-jar", "app.jar", "--server.port=${SERVER_PORT:-8080}"]
+ENTRYPOINT ["sh", "-c", "exec java -jar app.jar --server.port=${SERVER_PORT:-8080}"]
