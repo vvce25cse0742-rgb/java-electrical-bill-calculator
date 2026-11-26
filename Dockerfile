@@ -10,4 +10,5 @@ FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
 COPY --from=build /app/target/electric-bill-calculator-1.0.0.jar app.jar
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+# SERVER_PORT is forwarded by render.yaml from Render's $PORT env variable
+ENTRYPOINT ["java", "-jar", "app.jar", "--server.port=${SERVER_PORT:-8080}"]

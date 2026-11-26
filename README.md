@@ -4,10 +4,13 @@
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.5-brightgreen?logo=spring-boot)](https://spring.io/projects/spring-boot)
 [![Maven](https://img.shields.io/badge/Maven-3.9-C71A36?logo=apache-maven)](https://maven.apache.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Render](https://img.shields.io/badge/Deployed%20on-Render-46E3B7?logo=render)](https://voltbill-electric-calculator.onrender.com)
 
 > **GitHub Repository:** https://github.com/vvce25cse0742-rgb/java-electrical-bill-calculator
 >
-> **Local Web App:** http://localhost:8080 _(run `mvn spring-boot:run` to start)_
+> **🌐 Live Web App (Render):** https://voltbill-electric-calculator.onrender.com
+>
+> **Local Web App:** http://localhost:8080 _(run `mvn spring-boot:run` to start locally)_
 
 ---
 
