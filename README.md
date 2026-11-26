@@ -8,9 +8,9 @@
 
 > **GitHub Repository:** https://github.com/vvce25cse0742-rgb/java-electrical-bill-calculator
 >
-> **🌐 Live Web App (Render):** https://voltbill-electric-calculator.onrender.com
+> **🌐 Live Web App (Render):** ==>  https://java-electrical-bill-calculator.onrender.com
 >
-> **Local Web App:** http://localhost:8080 _(run `mvn spring-boot:run` to start locally)_
+> 
 
 ---
 
